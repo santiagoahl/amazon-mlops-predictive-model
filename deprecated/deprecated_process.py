@@ -1,6 +1,6 @@
 """Python script to process the data"""
 
-from config import Location, ProcessConfig
+from src.config import Location, ProcessConfig
 from prefect import flow, task
 
 # File Management

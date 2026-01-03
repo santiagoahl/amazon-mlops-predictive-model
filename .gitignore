@@ -33,3 +33,4 @@ __pycache__/
 # Ignore data
 data/*
 .codegpt
+./deprecated/

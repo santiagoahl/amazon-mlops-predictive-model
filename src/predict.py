@@ -2,7 +2,7 @@
 """Python script to train Tennis Demmand models"""
 
 # Utils
-from config import Location, ModelParams
+from src.config import Location, ModelParams
 from prefect import flow, task
 from datetime import date, datetime
 from typing import Union, Any

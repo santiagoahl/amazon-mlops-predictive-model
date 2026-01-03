@@ -8,10 +8,10 @@ from pydantic import BaseModel, validator
 
 #root_dir = Path(__file__).resolve().parent
 
-ROOT_DIR = "/home/santi/current-projects/public-apis/amazon-mlops-dashboard"
+ROOT_DIR = "./"
 
 def must_be_non_negative(v: float) -> float:
-    """Check if the v is non-negative
+    """Check if a float number is non-negative
 
     Parameters
     ----------
@@ -38,12 +38,12 @@ class Location(BaseModel):
     root_dir: str = ROOT_DIR
     
     # API 
-    path_api_responses: str = os.path.join(root_dir, "data/raw/api-calls")
     api_queries: str = os.path.join(root_dir, "api_queries.json")
-    
+    path_api_responses: str = "./data/raw/api-calls"  # Q: How to set typing for Paths?
     
     # Data
     data_raw: str = os.path.join(root_dir, "data/raw/csv/all_countries_tennis_data.csv")  # PATH_MERGED_RAW_CSVS
+    gaussian_noise_mapping_path: str = os.path.join(root_dir, "data/pre-processed/gaussian_noise_mapping.json")
     data_clean: str = os.path.join(root_dir, "data/pre-processed/cleaned/tennis_data_cleaned.csv")
     data_process: str = os.path.join(root_dir, "data/pre-processed/cleaned/tennis_data_processed.csv")
     data_augmented: str = os.path.join(root_dir, "data/pre-processed/augmented/tennis_data.csv")

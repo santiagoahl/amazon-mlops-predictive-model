@@ -1,6 +1,6 @@
 # This process execute the data ingestion, preprocessing, and inferences
 
-from config import Location, ModelParams, ProcessConfig
+from src.config import Location, ModelParams, ProcessConfig
 from prefect import flow
 import warnings
 import logging

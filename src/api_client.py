@@ -4,24 +4,27 @@ import http.client
 import json
 import pandas as pd
 import os
+from src.config import Location
 
-class ApiClient():
+loc = Location()  # Load main objects' paths
+
+
+class ApiClient:
     def __init__(self) -> None:
         self.raw_response = None
         self.temp_response = None
-        self.backup_responses = []  # If multiple queries are passed, save the responses in a single list
+        self.backup_responses = (
+            []
+        )  # If multiple queries are passed, save the responses in a single list
         self.response = None
         self.temp_request_url = None
         self.backup_request_urls = []
-        self.output_dir = "../data/raw/api-calls"
+        self.output_dir = loc.path_api_responses
         self.output_path = None
 
     def http_request(
-            self: object, 
-            method: str, 
-            request_url: str,
-            country_name: str
-        ) -> dict:
+        self: object, method: str, request_url: str, country_name: str
+    ) -> dict:
         """
         Executes a HTTP Request to server through the Amazon API
 
@@ -35,13 +38,17 @@ class ApiClient():
             None
 
         """
-        conn = http.client.HTTPSConnection("real-time-amazon-data.p.rapidapi.com")
+        # Establish connection to amazon api
+        conn = http.client.HTTPSConnection(
+            "real-time-amazon-data.p.rapidapi.com"
+        )
 
         headers = {
-            'x-rapidapi-key': "dfa8842b83msha2bc48dbc5792bdp1cbbd0jsn0bde68569041",
-            'x-rapidapi-host': "real-time-amazon-data.p.rapidapi.com"            
+            "x-rapidapi-key": "dfa8842b83msha2bc48dbc5792bdp1cbbd0jsn0bde68569041",
+            "x-rapidapi-host": "real-time-amazon-data.p.rapidapi.com",
         }
 
+        # Set up the http request
         conn.request(method=method, url=request_url, headers=headers)
 
         res = conn.getresponse()
@@ -51,53 +58,51 @@ class ApiClient():
         data_json = {
             "method": method,
             "request_url": request_url,
-            "response": decoded_data
+            "response": decoded_data,
         }
-        
+
         # Save the current request
         self.temp_request_url = request_url
         self.backup_request_urls.append(request_url)
         self.temp_request_url = self.temp_request_url
         self.raw_response = data_json
-        
+
         # Save the current response
         self.temp_response = json.loads(decoded_data)["data"]["products"]
-        
-            # Include country name in each product data row
-        for product in self.temp_response: 
-            product["country_name"] = country_name 
-        
-        self.backup_responses.append(
-            self.temp_response
-        )
-        
+
+        # Include country name in each product data row
+        for product in self.temp_response:
+            product["country_name"] = country_name
+
+        self.backup_responses.append(self.temp_response)
+
         return None
-    
-    def merge_responses(self) -> dict:   
+
+    def merge_responses(self) -> dict:
         """
         Concatenates all the HTTP responses associated with a set of HTTP requests.
 
         Returns:
             None:
         """
-        
+
         # Concatenate all product responses
         query_results_merged = []
-        
+
         for temp_response in self.backup_responses:
             query_results_merged += temp_response
-        
+
         # Format Response
         self.response = self.raw_response
-        
+
         # Save all queries ran
         self.response["request_url"] = self.backup_request_urls
-        
+
         # Save the merged responses
-        self.response["response"] = query_results_merged         
+        self.response["response"] = query_results_merged
         return None
 
-    def save_response(self, filename: str) -> None:   
+    def save_response(self, filename: str) -> None:
         """
         Saves the API Response into raw folder.
 
@@ -107,20 +112,20 @@ class ApiClient():
         Returns:
             None
         """
-        #try: 
+        # try:
         #    response = self.temp_response
-        #except ValueError:
+        # except ValueError:
         #    print(
-        #        f"The response with type {type(self.temp_response)} has an error." 
+        #        f"The response with type {type(self.temp_response)} has an error."
         #        "Try running self.http_request() first"
         #    )
-                
-        self.output_path = os.path.join(self.output_dir, filename + ".json")
 
         # Merge the results into a single response
         self.merge_responses()
-        
+
         # Save the results
-        with open(file=self.output_path, mode="w") as file:
+        with open(
+            file=os.path.join(loc.path_api_responses, filename + ".json"), mode="w"
+        ) as file:
             json.dump(obj=self.response, fp=file)
         return None

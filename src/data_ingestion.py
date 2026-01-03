@@ -1,7 +1,7 @@
-# This script executes a HTTP request to the Amazon API (e.g. US products) and saves it
+# Execute HTTP request to the Amazon API (e.g. US products) and saves the result
 
-from api_client import *
-from config import Location
+from src.api_client import *
+from src.config import Location
 from typing import Union
 import json
 import logging
@@ -34,6 +34,7 @@ def run_http_request(query: dict) -> None:
     api_connection = ApiClient()
     
     for url in query["endpoints"]:
+        
         api_connection.http_request(
                 method=method, 
                 request_url=url, 
